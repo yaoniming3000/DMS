@@ -1,0 +1,100 @@
+<c:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:c="sap.ui.core"
+    id="upload-fragment"
+>
+    <UploadCollection
+        maximumFilenameLength="{attachment>/maxFileNameLength}"
+        maximumFileSize="{attachment>/maxFileSize}"
+        fileDeleted="onFileDeleted"
+        filenameLengthExceed="onFilenameLengthExceed"
+        sameFilenameAllowed="false"
+        fileRenamed="onFileRenamed"
+        fileSizeExceed="onFileSizeExceed"
+        id="UploadCollection"
+        change="onChange"
+        mode="SingleSelectMaster"
+        beforeUploadStarts="onBeforeUploadStarts"
+        items="{
+            path: 'attachment>/AttachmentSet', 
+            templateShareable: false,
+            sorter: {
+                path: 'OtxTempstamp',
+                descending: true
+            },
+            groupHeaderFactory: '.getGroupHeader'        
+        }"
+        multiple="true"
+        uploadUrl="/sap/opu/odata/sap/ZDMS_SRV/AttachmentKeySet(ObjType='{attachment>/objType}',ObjKey='{attachment>/objId}',Handler='',Path='{attachment>/path}')/ToAttachment"
+        uploadComplete="onUploadComplete"
+        noDataText="No files found."
+        noDataDescription="Drop files to upload, or use the &quot;+&quot; button."
+        instantUpload="true"
+    >
+        <items>
+            <UploadCollectionItem
+                documentId="{attachment>NodeId}"
+                fileName="{attachment>FileName}"
+                url="/sap/opu/odata/sap/ZDMS_SRV/AttachmentSet(ObjType='{attachment>ObjType}',ObjKey='{attachment>ObjKey}',Handler='{attachment>Handler}',Path='{attachment>Path}',NodeId='{attachment>NodeId}')/$value"
+                mimeType="{attachment>MimeType}"
+                enableEdit="false"
+                visibleEdit="false"
+                enableDelete="{attachment>Deletable}"
+                visibleDelete="true"
+            >
+                <attributes>
+                    <ObjectAttribute
+                        title="{i18n>attachmentCreatedBy}"
+                        text="{attachment>CreatedByTxt}"
+                    />
+                    <ObjectAttribute
+                        id="attachmentCreatedAt"
+                        title="{i18n>attachmentCreatedAt}"
+                        text="{path: 'attachment>OtxTempstamp', formatter: '.formatter.formatTimestamp'}"
+                    />
+                    <ObjectAttribute
+                        id="fileSize"
+                        title="{i18n>fileSize}"
+                        text="{path : 'attachment>FileSize', formatter : '.formatter.formatFileSize'}"
+                    />
+                </attributes>
+                <statuses>
+                    <ObjectStatus
+                        title="{i18n>attachmentDocType}"
+                        text="{attachment>DocType}"
+                        state="Information"
+                    />
+                </statuses>
+            </UploadCollectionItem>
+        </items>
+        <toolbar>
+            <OverflowToolbar>
+                <Breadcrumbs
+                    id="breadcrumbs"
+                    currentLocationText="{attachment>/currentLocationText}"
+                    links="{attachment>/history}"
+                >
+                    <Link
+                        press="onBreadcrumbPress"
+                        text="{attachment>/linkText}"
+                    />
+                </Breadcrumbs>
+                <ToolbarSpacer />
+                <Button
+                    id="changeTitleButton"
+                    text="Change Title"
+                    press="onChangeTitlePress"
+                    type="Transparent"
+                    visible="false"
+                />
+                <Button
+                    type="Transparent"
+                    icon="sap-icon://drop-down-list"
+                    tooltip="View settings"
+                    press="onViewSettingsPressed"
+                />
+                <UploadCollectionToolbarPlaceholder />
+            </OverflowToolbar>
+        </toolbar>
+    </UploadCollection>
+</c:FragmentDefinition>

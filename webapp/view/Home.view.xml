@@ -1,0 +1,137 @@
+<mvc:View
+    controllerName="gosatt.controller.Home"
+    xmlns:mvc="sap.ui.core.mvc"
+    displayBlock="true"
+    xmlns:f="sap.ui.layout.form"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout"
+    xmlns:uxap="sap.uxap"
+>
+    <Page
+        id="HomePageContainer"
+        title="{i18n>home_title}"
+    >
+        <uxap:ObjectPageLayout
+            id="ObjectPageLayout"
+            upperCaseAnchorBar="false"
+        >
+            <uxap:sections>
+                <uxap:ObjectPageSection
+                    titleUppercase="false"
+                    title="{i18n>home_title_section1}"
+                    showTitle="true"
+                >
+                    <uxap:subSections>
+                        <uxap:ObjectPageSubSection titleUppercase="false">
+                            <VBox>
+                                <f:SimpleForm
+                                    id="SimpleFormDisplayColumn_oneGroup234"
+                                    editable="false"
+                                    layout="ColumnLayout"
+                                    columnsXL="3"
+                                    columnsL="3"
+                                    columnsM="2"
+                                >
+                                    <f:content>
+                                        <Label text="{i18n>home_lbl_objType}" />
+                                        <ComboBox
+                                            id="objTypeComboBox"
+                                            required="true"
+                                            showSecondaryValues="true"
+                                            valueState="{selSetting>/objTypeValueState}"
+                                            valueStateText="{selSetting>/objTypeValueStateText}"
+                                            change="onObjTypeChange"
+                                            items="{
+                                                path: 'selSetting>/objTypeSet',
+                                                sorter: [{path: 'High', descending: false}, { path: 'Low', descending: false }]
+                                            }"
+                                        >
+                                            <core:ListItem
+                                                key="{selSetting>Low}"
+                                                text="{selSetting>LowTxt}"
+                                                additionalText="{selSetting>Low}"
+                                            />
+                                        </ComboBox>
+                                        <Label text="{i18n>home_lbl_objId}" />
+                                        <Input
+                                            id="objIdText"
+                                            value="{selSetting>/objId}"
+                                            required="true"
+                                            valueState="{selSetting>/objIdValueState}"
+                                            valueStateText="{selSetting>/objIdValueStateText}"
+                                        />
+                                        <Label
+                                            text="{i18n>home_lbl_document_type}"
+                                        />
+                                        <ComboBox
+                                            id="docTypeComboBox"
+                                            showSecondaryValues="true"
+                                            valueState="{selSetting>/pathValueState}"
+                                            valueStateText="{selSetting>/pathValueStateText}"
+                                            change="validateComboBox"
+                                            items="{
+                                                path: 'selSetting>/pathSet',
+                                                sorter: [{path: 'High', descending: false}, { path: 'Low', descending: false }]
+                                            }"
+                                        >
+                                            <core:ListItem
+                                                key="{selSetting>Low}"
+                                                text="{selSetting>LowTxt}"
+                                                additionalText="{selSetting>Low}"
+                                            />
+                                        </ComboBox>
+                                    </f:content>
+                                </f:SimpleForm>
+                                <Bar>
+                                    <contentLeft />
+                                    <contentRight>
+                                        <Button
+                                            text="{i18n>home_btn_search}"
+                                            type="Emphasized"
+                                            press="onSearchPress"
+                                            visible="true"
+                                        />
+                                    </contentRight>
+                                </Bar>
+                            </VBox>
+                            <!-- <uxap:actions>
+                                <Button
+                                    text="Search"
+                                    type="Emphasized"
+                                    press="toggleAreaPriority"
+                                />
+                            </uxap:actions> -->
+                        </uxap:ObjectPageSubSection>
+                    </uxap:subSections>
+                </uxap:ObjectPageSection>
+
+                <uxap:ObjectPageSection
+                    titleUppercase="false"
+                    title="{i18n>home_title_section2}"
+                    showTitle="true"
+                >
+                    <uxap:subSections>
+                        <uxap:ObjectPageSubSection titleUppercase="false">
+                            <VBox>
+                                <MessageStrip
+                                    text="{attachment>/messageText}"
+                                    type="{attachment>/messageType}"
+                                    visible="{attachment>/messageVisible}"
+                                    showIcon="true"
+                                    showCloseButton="false"
+                                    class="sapUiTinyMarginBottom"
+                                />
+                                <core:Fragment
+                                    fragmentName="gosatt.view.Attachments"
+                                    type="XML"
+                                    id="home-attachment"
+                                />
+                            </VBox>
+                        </uxap:ObjectPageSubSection>
+                    </uxap:subSections>
+                </uxap:ObjectPageSection>
+            </uxap:sections>
+        </uxap:ObjectPageLayout>
+    </Page>
+</mvc:View>

@@ -31,14 +31,16 @@ server:
         ignoreCertError: false # If set to true, certificate errors will be ignored. E.g. self-signed certificates will be accepted
         backend:
           - path: /sap
-            url: http://dwsapdgd01.lfxau.linfox.com:8000
+            url: http://vmsapcpd.lfxau.linfox.com
             client: '200'
+          - path: /sap/opu/odata/sap/ZDMS_SRV
+            url: http://vmsapcpd.lfxau.linfox.com            
     - name: sap-fe-mockserver
       beforeMiddleware: csp
       configuration:
         mountPath: /
         services:
-          - urlPath: /sap/opu/odata/sap/ZATTACHMENT_SRV
+          - urlPath: /sap/opu/odata/sap/ZDMS_SRV
             metadataPath: ./webapp/localService/metadata.xml
             mockdataPath: ./webapp/localService/data
             generateMockData: true

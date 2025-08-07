@@ -1,5 +1,5 @@
 {
-  "_version": "1.65.0",
+  "_version": "1.17.0",
   "sap.app": {
     "id": "gosatt",
     "type": "application",
@@ -16,8 +16,8 @@
       "toolsId": "a54fa269-5bfd-4fd2-8f0c-f5a24d6fa5ab"
     },
     "dataSources": {
-      "mainService": {
-        "uri": "/sap/opu/odata/sap/ZATTACHMENT_SRV/",
+      "ZDMS_SRV": {
+        "uri": "/sap/opu/odata/sap/ZDMS_SRV/",
         "type": "OData",
         "settings": {
           "annotations": [],
@@ -44,9 +44,9 @@
     }
   },
   "sap.ui5": {
-    "flexEnabled": true,
+    "flexEnabled": false,
     "dependencies": {
-      "minUI5Version": "1.136.2",
+      "minUI5Version": "1.71.69",
       "libs": {
         "sap.m": {},
         "sap.ui.core": {},
@@ -69,10 +69,16 @@
           "bundleName": "gosatt.i18n.i18n"
         }
       },
-      "": {
-        "dataSource": "mainService",
-        "preload": true,
-        "settings": {}
+      "ZDMS": {
+        "type": "sap.ui.model.odata.v2.ODataModel",
+        "dataSource": "ZDMS_SRV",
+        "settings": {
+          "defaultBindingMode": "TwoWay",
+          "defaultOperationMode": "Server",
+          "json": true,
+          "bJSON": true,
+          "useBatch": false
+        }
       }
     },
     "resources": {
@@ -94,20 +100,15 @@
       },
       "routes": [
         {
-          "name": "RouteApp",
-          "pattern": ":?query:",
-          "target": [
-            "TargetApp"
-          ]
+          "name": "Home",
+          "pattern": "",
+          "target": "Home"
         }
       ],
       "targets": {
-        "TargetApp": {
-          "viewType": "XML",
-          "transition": "slide",
-          "clearControlAggregation": false,
-          "viewId": "App",
-          "viewName": "App"
+        "Home": {
+          "viewId": "home",
+          "viewName": "Home"
         }
       }
     },

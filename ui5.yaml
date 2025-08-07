@@ -17,8 +17,10 @@ server:
           url: https://ui5.sap.com
         backend:
           - path: /sap
-            url: http://dwsapdgd01.lfxau.linfox.com:8000
+            url: http://vmsapcpd.lfxau.linfox.com
             client: '200'
+          - path: /sap/opu/odata/sap/ZDMS_SRV    
+            url: http://vmsapcpd.lfxau.linfox.com            
     - name: fiori-tools-appreload
       afterMiddleware: compression
       configuration:
