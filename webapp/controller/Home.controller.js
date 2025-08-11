@@ -45,8 +45,10 @@ sap.ui.define(
         // Attachement  setting model
         var oSlectionModel = new JSONModel({
           objTypeSet: [],
-          objId: "0030016070",
+          objId: "",
           pathSet: [],
+          objIdSet: [],
+          objIdSetBusy: false,
           objTypeValueState: "None",
           objTypeValueStateText: "",
           objIdValueState: "None",
@@ -69,6 +71,19 @@ sap.ui.define(
             );
           }.bind(this)
         );
+
+        this.getDmsConfigLoaded(
+          "SYSTEM_SETTING",
+          "UPLOAD_SIZE_LIMIT",
+          "UPLOAD_SIZE_LIMIT"
+        ).then(
+          function (oData) {
+            this.getModel("attachment").setProperty(
+              "/maxFileSize",
+              Number(oData.results[0].Low)
+            );
+          }.bind(this)
+        );        
 
         //Set atttachmentl location text
         this.oUploadCollection = sap.ui.core.Fragment.byId(
@@ -114,7 +129,7 @@ sap.ui.define(
       onSearchPress: function () {
         // Get the values from input fields
         var sObjType = this.byId("objTypeComboBox").getSelectedKey();
-        var sObjId = this.byId("objIdText").getValue();
+        var sObjId = this.getModel("selSetting").getProperty("/objId");
         var sPath = this.byId("docTypeComboBox").getSelectedKey();
         if (sPath !== "") {
           var sFileType = this.byId("docTypeComboBox")
@@ -483,6 +498,9 @@ sap.ui.define(
         // Validate object type selection
         this.validateComboBox(oEvent);
 
+        // Clear object ID 
+        this.getModel("selSetting").setProperty("/objId", "");
+
         // Get the selected object type
         var sObjType = oEvent.getSource().getSelectedKey();
         if (!sObjType) {
@@ -496,6 +514,87 @@ sap.ui.define(
             this.getModel("selSetting").setProperty("/pathSet", oData.results);
           }.bind(this)
         );
+      },
+
+      onValueHelpRequest: function () {
+        // Check if Object type dropdown is selected
+        var sObjType = this.byId("objTypeComboBox").getSelectedKey();
+        if (!sObjType) {
+          // Popup an error message if no object type is selected
+          MessageBox.error("Please select an Object Type first.", {
+            title: "Error",
+            onClose: null,
+          });
+          return;
+        }
+
+        var oView = this.getView();
+
+        if (!this._pValueHelpDialog) {
+          this._pValueHelpDialog = Fragment.load({
+            id: oView.getId(),
+            name: "gosatt.view.ValueHelpDialog",
+            controller: this,
+          }).then(function (oValueHelpDialog) {
+            oView.addDependent(oValueHelpDialog);
+            return oValueHelpDialog;
+          });
+        }
+        this._pValueHelpDialog.then(
+          function (oValueHelpDialog) {
+            oValueHelpDialog.open();
+          }.bind(this)
+        );
+      },
+
+      onSearch: function (oEvent) {
+        var oFilter = [];
+        // Add object type filter
+        var sObjType = this.byId("objTypeComboBox").getSelectedKey();
+        var oFilterObjType = new sap.ui.model.Filter(
+          "ObjType",
+          sap.ui.model.FilterOperator.EQ,
+          sObjType
+        );
+        oFilter.push(oFilterObjType);
+
+        var sValue = oEvent.getParameter("value");
+        if (sValue) {
+          var oFilterId = new sap.ui.model.Filter(
+            "ObjKey",
+            sap.ui.model.FilterOperator.EQ,
+            sValue
+          );
+          oFilter.push(oFilterId);
+        }
+
+        // Set busy state to select dialog
+        this.getModel("selSetting").setProperty("/objIdSetBusy", true);
+        // Call the OData model to fetch the filtered data
+        this.getModel("ZDMS").read("/ShObjIdSet", {
+          filters: [oFilter],
+          success: function (oData) {
+            var oModel = this.getModel("selSetting");
+            oModel.setProperty("/objIdSetBusy", false);
+            oModel.setProperty("/objIdSet", oData.results || []);
+          }.bind(this),
+          error: function (oError) {
+            this.getModel("selSetting").setProperty("/objIdSetBusy", false);
+          }.bind(this),
+        });
+      },
+
+      onValueHelpDialogClose: function (oEvent) {
+        var oSelectedItem = oEvent.getParameter("selectedItem");
+        if (oSelectedItem) {
+          // Set the selected value to the Object ID input field
+          this.getModel("selSetting").setProperty("/objId", oSelectedItem.getTitle());
+        } else {
+          // Clear the Object ID input field if no item is selected
+          this.getModel("selSetting").setProperty("/objId", "");
+        }
+
+        this.getModel("selSetting").setProperty("/objIdSet", []);
       },
 
       /**
@@ -548,7 +647,10 @@ sap.ui.define(
             this.byId("objTypeComboBox").setSelectedKey(
               oAttModel.getProperty("/objType")
             );
-            this.byId("objIdText").setValue(oAttModel.getProperty("/objId"));
+            this.getModel("selSetting").setProperty(
+              "/objId",
+              oAttModel.getProperty("/objId")
+            );
             this.byId("docTypeComboBox").setSelectedKey(
               oAttModel.getProperty("/path")
             );

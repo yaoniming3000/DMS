@@ -39,8 +39,7 @@
                 mimeType="{attachment>MimeType}"
                 enableEdit="false"
                 visibleEdit="false"
-                enableDelete="{attachment>Deletable}"
-                visibleDelete="true"
+                visibleDelete="{attachment>Deletable}"
             >
                 <attributes>
                     <ObjectAttribute

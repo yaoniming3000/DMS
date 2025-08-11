@@ -33,6 +33,14 @@ sap.ui.define(["sap/ui/core/format/FileSizeFormat"], function (FileSizeFormat) {
         return oDateFormat.format(oDate);
       }
       return "";
-    }
+    },
+
+    // Format number to remove leading zeros
+    formatNumber: function (value) {
+      if (value !== undefined && value !== null) {
+        return value.toString().replace(/^0+/, '');
+      }
+      return "";
+    },
   };
 });

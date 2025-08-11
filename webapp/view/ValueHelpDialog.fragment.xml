@@ -1,0 +1,28 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+>
+    <SelectDialog
+        id="ValueHelpDialog"
+        noDataText="No Business Objects found"
+        title="Select Business Object"
+        search="onSearch"
+        busy="{selSetting>/objIdSetBusy}"
+        confirm="onValueHelpDialogClose"
+        cancel="onValueHelpDialogClose"
+        showClearButton="false"
+        items="{
+			path : 'selSetting>/objIdSet',
+			sorter : {
+				path : 'ObjKey',
+				descending : false
+			}
+		}"
+    >
+        <StandardListItem
+            title="{selSetting>ObjKey}"
+            description="{selSetting>Text}"
+            type="Active"
+        />
+    </SelectDialog>
+</core:FragmentDefinition>

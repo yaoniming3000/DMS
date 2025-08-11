@@ -56,10 +56,14 @@
                                         <Label text="{i18n>home_lbl_objId}" />
                                         <Input
                                             id="objIdText"
-                                            value="{selSetting>/objId}"
+                                            value="{path: 'selSetting>/objId', formatter: '.formatter.formatNumber'}"
                                             required="true"
                                             valueState="{selSetting>/objIdValueState}"
                                             valueStateText="{selSetting>/objIdValueStateText}"
+                                            placeholder="{i18n>home_placeholder_objId}"
+                                            showValueHelp="true"
+                                            valueHelpOnly="true"
+                                            valueHelpRequest=".onValueHelpRequest"
                                         />
                                         <Label
                                             text="{i18n>home_lbl_document_type}"
