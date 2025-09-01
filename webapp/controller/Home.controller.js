@@ -28,7 +28,6 @@ sap.ui.define(
           objType: "",
           objId: "",
           path: "",
-          fileType: "",
           messageVisible: false,
           messageText: "",
           messageType: "Information",
@@ -44,6 +43,9 @@ sap.ui.define(
 
         // Attachement  setting model
         var oSlectionModel = new JSONModel({
+          objType: "",
+          objId: "",
+          path: "",          
           objTypeSet: [],
           objId: "",
           pathSet: [],
@@ -55,6 +57,7 @@ sap.ui.define(
           objIdValueStateText: "",
           pathValueState: "None",
           pathValueStateText: "",
+          fileType: "",
         });
         this.setModel(oSlectionModel, "selSetting");
 
@@ -131,12 +134,12 @@ sap.ui.define(
         var sObjType = this.byId("objTypeComboBox").getSelectedKey();
         var sObjId = this.getModel("selSetting").getProperty("/objId");
         var sPath = this.byId("docTypeComboBox").getSelectedKey();
-        if (sPath !== "") {
-          var sFileType = this.byId("docTypeComboBox")
-            .getSelectedItem()
-            .getBindingContext("selSetting")
-            .getProperty("HighTxt");
-        }
+        // if (sPath !== "") {
+        //   var sFileType = this.byId("docTypeComboBox")
+        //     .getSelectedItem()
+        //     .getBindingContext("selSetting")
+        //     .getProperty("HighTxt");
+        // }
 
         // Validate inputs
         var inputValid = true;
@@ -201,7 +204,7 @@ sap.ui.define(
             oAttModel.setProperty("/objType", sObjType);
             oAttModel.setProperty("/objId", sObjId);
             oAttModel.setProperty("/path", sPath);
-            oAttModel.setProperty("/fileType", sFileType);
+            // oAttModel.setProperty("/fileType", sFileType);
             // Set message strip text
             oAttModel.setProperty("/messageVisible", true);
             oAttModel.setProperty(
@@ -226,7 +229,7 @@ sap.ui.define(
             oAttModel.setProperty("/objType", "");
             oAttModel.setProperty("/objId", "");
             oAttModel.setProperty("/path", "");
-            oAttModel.setProperty("/fileType", "");
+            // oAttModel.setProperty("/fileType", "");
             // Set message strip text
             oAttModel.setProperty("/messageVisible", true);
             oAttModel.setProperty("/messageText", "Failed to load attachments");
@@ -260,18 +263,18 @@ sap.ui.define(
         });
 
         // upload with the same filename is not allowed
-        var oAttData = this.getModel("attachment").getData();
+        var oAttData = this.getModel("selSetting").getData();
         var index = -1;
-        index = oAttData.AttachmentSet.findIndex(
-          (element) => element.FileName === filename
-        );
-        if (index != -1) {
-          MessageBox.error(
-            "Attachment with the same filename already exists.",
-            { title: "Error", onClose: null }
-          );
-          return;
-        }
+        // index = oAttData.AttachmentSet.findIndex(
+        //   (element) => element.FileName === filename
+        // );
+        // if (index != -1) {
+        //   MessageBox.error(
+        //     "Attachment with the same filename already exists.",
+        //     { title: "Error", onClose: null }
+        //   );
+        //   return;
+        // }
 
         // document type is required
         if (!oAttData.path) {
@@ -344,7 +347,7 @@ sap.ui.define(
 
         if (status === 201) {
           MessageToast.show("File uploaded successfully.");
-          this._refresh();
+          this.onSearchPress();
         } else {
           this.getModel("appView").setProperty("/busy", false);
           try {
@@ -497,6 +500,7 @@ sap.ui.define(
       onObjTypeChange: function (oEvent) {
         // Validate object type selection
         this.validateComboBox(oEvent);
+        this.getModel("selSetting").setProperty("/objType", oEvent.getSource().getSelectedKey());
 
         // Clear object ID 
         this.getModel("selSetting").setProperty("/objId", "");
@@ -514,6 +518,31 @@ sap.ui.define(
             this.getModel("selSetting").setProperty("/pathSet", oData.results);
           }.bind(this)
         );
+
+        // Clear document list
+        this._clearList();
+      },
+
+      onDocTypeChange: function (oEvent) {
+        // Validate document type selection
+        this.validateComboBox(oEvent);
+        this.getModel("selSetting").setProperty("/path", oEvent.getSource().getSelectedKey());
+
+        // Clear document list
+        this._clearList();       
+        
+        // Set allowed file types     
+        var sPath = oEvent.getSource().getSelectedKey();
+        if (sPath && sPath !== "") {
+          var sFileType = oEvent
+            .getSource()
+            .getSelectedItem()
+            .getBindingContext("selSetting")
+            .getProperty("HighTxt");
+          this.getModel("selSetting").setProperty("/fileType", sFileType);
+        } else {
+          this.getModel("selSetting").setProperty("/fileType", "");
+        }
       },
 
       onValueHelpRequest: function () {
@@ -529,11 +558,17 @@ sap.ui.define(
         }
 
         var oView = this.getView();
+        if (sObjType === "BKPF") {
+          var sFragmentName = "gosatt.view.AccDocHelpDialog";
+        }
+        else {
+          var sFragmentName = "gosatt.view.ValueHelpDialog";
+        }
 
         if (!this._pValueHelpDialog) {
           this._pValueHelpDialog = Fragment.load({
             id: oView.getId(),
-            name: "gosatt.view.ValueHelpDialog",
+            name: sFragmentName,
             controller: this,
           }).then(function (oValueHelpDialog) {
             oView.addDependent(oValueHelpDialog);
@@ -584,6 +619,58 @@ sap.ui.define(
         });
       },
 
+      onSearchAccDoc: function (oEvent) {
+        var sCompCode = this.getView().byId("compCodeInput").getValue();
+        var sFiscalYear = this.getView().byId("fiscalYearInput").getValue();
+        var sDocNumber = this.getView().byId("docNumberInput").getValue();
+        var sObjType = this.byId("objTypeComboBox").getSelectedKey();
+
+        var aFilters = [];
+        var oFilterObjType = new sap.ui.model.Filter(
+          "ObjType",
+          sap.ui.model.FilterOperator.EQ,
+          sObjType
+        );
+        aFilters.push(oFilterObjType);
+
+        var oFilterCompCode = new sap.ui.model.Filter(
+          "CompCode",  
+          sap.ui.model.FilterOperator.EQ,
+          sCompCode
+        );
+        aFilters.push(oFilterCompCode);
+
+        var oFilterFiscalYear = new sap.ui.model.Filter(
+          "FiscalYear",
+          sap.ui.model.FilterOperator.EQ,
+          sFiscalYear
+        );
+        aFilters.push(oFilterFiscalYear);
+
+        var oFilterDocNumber = new sap.ui.model.Filter(
+          "ObjKey",
+          sap.ui.model.FilterOperator.EQ,
+          sDocNumber
+        );
+        aFilters.push(oFilterDocNumber);
+
+        // Set busy state to select dialog
+        this.getModel("selSetting").setProperty("/objIdSetBusy", true);
+        // Call the OData model to fetch the filtered data
+        this.getModel("ZDMS").read("/ShObjIdSet", {
+          filters: [aFilters],
+          success: function (oData) {
+            var oModel = this.getModel("selSetting");
+            oModel.setProperty("/objIdSetBusy", false);
+            oModel.setProperty("/objIdSet", oData.results || []);
+          }.bind(this),
+          error: function (oError) {
+            this.getModel("selSetting").setProperty("/objIdSetBusy", false);
+          }.bind(this),
+        });
+
+      },
+
       onValueHelpDialogClose: function (oEvent) {
         var oSelectedItem = oEvent.getParameter("selectedItem");
         if (oSelectedItem) {
@@ -595,6 +682,26 @@ sap.ui.define(
         }
 
         this.getModel("selSetting").setProperty("/objIdSet", []);
+
+        // Destroy the dialog
+        oEvent.getSource().destroy();
+        this._pValueHelpDialog = null;
+
+        // Clear document list
+        this._clearList();        
+      },
+
+      onAccDocSelect: function (oEvent) {
+        var sObjKey = oEvent.getSource().getBindingContext("selSetting").getObject().ObjKey;
+        this.getModel("selSetting").setProperty("/objId", sObjKey);
+
+        this._destroyDialog(); 
+      },
+
+      onAccDocF4Close: function (oEvent) {
+        this.getModel("selSetting").setProperty("/objId", "");
+
+        this._destroyDialog();           
       },
 
       /**
@@ -710,6 +817,34 @@ sap.ui.define(
           }.bind(this),
         });
       },
+
+      _clearList: function () {
+        var oAttModel = this.getModel("attachment");
+        oAttModel.setProperty("/AttachmentSet", []);
+        oAttModel.setProperty("/objType", "");
+        oAttModel.setProperty("/objId", "");
+        oAttModel.setProperty("/path", "");
+        // Set message strip text
+        oAttModel.setProperty("/messageVisible", false);
+        oAttModel.setProperty("/messageText", "");
+        oAttModel.setProperty("/messageType", "Information");
+      },
+
+      _destroyDialog: function () {
+        // Close the dialog
+        this._pValueHelpDialog.then(
+          function (oValueHelpDialog) {
+            oValueHelpDialog.close();
+            oValueHelpDialog.destroy();
+            this._pValueHelpDialog = null;
+          }.bind(this)
+        );
+
+        this.getModel("selSetting").setProperty("/objIdSet", []);
+        // Clear document list
+        this._clearList();          
+      },
+
     });
   }
 );

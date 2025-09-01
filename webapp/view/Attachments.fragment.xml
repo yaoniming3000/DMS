@@ -25,7 +25,7 @@
             groupHeaderFactory: '.getGroupHeader'        
         }"
         multiple="true"
-        uploadUrl="/sap/opu/odata/sap/ZDMS_SRV/AttachmentKeySet(ObjType='{attachment>/objType}',ObjKey='{attachment>/objId}',Handler='',Path='{attachment>/path}')/ToAttachment"
+        uploadUrl="/sap/opu/odata/sap/ZDMS_SRV/AttachmentKeySet(ObjType='{selSetting>/objType}',ObjKey='{selSetting>/objId}',Handler='',Path='{selSetting>/path}')/ToAttachment"
         uploadComplete="onUploadComplete"
         noDataText="No files found."
         noDataDescription="Drop files to upload, or use the &quot;+&quot; button."

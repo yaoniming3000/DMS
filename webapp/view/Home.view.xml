@@ -73,7 +73,7 @@
                                             showSecondaryValues="true"
                                             valueState="{selSetting>/pathValueState}"
                                             valueStateText="{selSetting>/pathValueStateText}"
-                                            change="validateComboBox"
+                                            change=".onDocTypeChange"
                                             items="{
                                                 path: 'selSetting>/pathSet',
                                                 sorter: [{path: 'High', descending: false}, { path: 'Low', descending: false }]
