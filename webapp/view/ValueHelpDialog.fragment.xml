@@ -20,7 +20,11 @@
 		}"
     >
         <StandardListItem
-            title="{selSetting>ObjKey}"
+            title="{parts: [
+                        {path: 'selSetting>ObjType'},
+                        {path: 'selSetting>ObjKey'}
+                    ], 
+                    formatter: '.formatter.formatNumber'}"
             description="{selSetting>Text}"
             type="Active"
         />

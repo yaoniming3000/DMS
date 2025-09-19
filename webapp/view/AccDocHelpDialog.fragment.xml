@@ -5,7 +5,7 @@
 >
     <Dialog
         id="AccDocHelpDialog"
-        title="Select Accounting Document BO"
+        title="Select Accounting Document"
         class="sapUiNoContentPadding"
         contentWidth="320px"
         contentHeight="100%"
@@ -68,7 +68,7 @@
                     noDataText="No Business Objects found"
                 >
                     <StandardListItem
-                        title="{selSetting>ObjKey}"
+                        title="{parts: [{path: 'selSetting>ObjType'},{path: 'selSetting>ObjKey'}], formatter: '.formatter.formatNumber'}"
                         description="{selSetting>Text}"
                         type="Active"
                         press=".onAccDocSelect"

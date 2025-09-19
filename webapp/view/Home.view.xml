@@ -56,7 +56,11 @@
                                         <Label text="{i18n>home_lbl_objId}" />
                                         <Input
                                             id="objIdText"
-                                            value="{path: 'selSetting>/objId', formatter: '.formatter.formatNumber'}"
+                                            value="{parts:[
+                                                        {path: 'selSetting>/objType'},
+                                                        {path: 'selSetting>/objId'} 
+                                                    ], 
+                                                    formatter: '.formatter.formatNumber'}"
                                             required="true"
                                             valueState="{selSetting>/objIdValueState}"
                                             valueStateText="{selSetting>/objIdValueStateText}"

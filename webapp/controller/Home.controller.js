@@ -37,7 +37,7 @@ sap.ui.define(
           history: [],
           linkText: "",
           maxFileSize: 1, // in MB
-          maxFileNameLength: 55,
+          maxFileNameLength: 155,
         });
         this.setModel(oAttModel, "attachment");
 
@@ -212,7 +212,7 @@ sap.ui.define(
               "Showing attachments for business object " +
                 sObjType +
                 " / " +
-                sObjId +
+                this.formatter.formatNumber(sObjType, sObjId) +
                 " / " +
                 sPath
             );
@@ -613,8 +613,24 @@ sap.ui.define(
             oModel.setProperty("/objIdSetBusy", false);
             oModel.setProperty("/objIdSet", oData.results || []);
           }.bind(this),
-          error: function (oError) {
+          error: function (data) {
             this.getModel("selSetting").setProperty("/objIdSetBusy", false);
+            // Show error message
+            var oError = JSON.parse(data.responseText);
+            try {
+              MessageBox.error(
+                oError.error.innererror.errordetails.length > 0
+                  ? oError.error.innererror.errordetails[0].message
+                  : oError.error.message.value,
+                { title: "Error", onClose: null }
+              );
+            } catch (err) {
+              MessageBox.error("Unable to select business object.", {
+                title: "Error",
+                details: data.responseText,
+                onClose: null,
+              });
+            }            
           }.bind(this),
         });
       },
@@ -664,8 +680,25 @@ sap.ui.define(
             oModel.setProperty("/objIdSetBusy", false);
             oModel.setProperty("/objIdSet", oData.results || []);
           }.bind(this),
-          error: function (oError) {
+          error: function (data) {
             this.getModel("selSetting").setProperty("/objIdSetBusy", false);
+
+            // Show error message
+            var oError = JSON.parse(data.responseText);
+            try {
+              MessageBox.error(
+                oError.error.innererror.errordetails.length > 0
+                  ? oError.error.innererror.errordetails[0].message
+                  : oError.error.message.value,
+                { title: "Error", onClose: null }
+              );
+            } catch (err) {
+              MessageBox.error("Unable to select business object.", {
+                title: "Error",
+                details: data.responseText,
+                onClose: null,
+              });
+            }               
           }.bind(this),
         });
 
@@ -675,7 +708,7 @@ sap.ui.define(
         var oSelectedItem = oEvent.getParameter("selectedItem");
         if (oSelectedItem) {
           // Set the selected value to the Object ID input field
-          this.getModel("selSetting").setProperty("/objId", oSelectedItem.getTitle());
+          this.getModel("selSetting").setProperty("/objId", oSelectedItem.getBindingContext("selSetting").getObject().ObjKey);
         } else {
           // Clear the Object ID input field if no item is selected
           this.getModel("selSetting").setProperty("/objId", "");
